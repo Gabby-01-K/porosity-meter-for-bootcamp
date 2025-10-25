@@ -15,15 +15,19 @@ import {
   deleteApp,
 } from "@/lib/firebase";
 import type { SensorData, SensorLog } from "@/lib/types";
-import { FirebaseConnect } from "./firebase-connect";
 import { StatCards } from "./stat-cards";
 import { SensorCharts } from "./sensor-charts";
 import { SensorDataTable } from "./data-table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Plug, X, TestTube2, RefreshCw } from "lucide-react";
+import { Badge } from "../ui/badge";
+
+const FIREBASE_DB_URL = "https://sensorsight-bc-default-rtdb.europe-west1.firebasedatabase.app";
+const FIREBASE_APP_NAME = "sensorsight";
 
 export function Dashboard() {
-  const [firebaseHost, setFirebaseHost] = useState("");
   const [app, setApp] = useState<FirebaseApp | null>(null);
   const [db, setDb] = useState<Database | null>(null);
   const [data, setData] = useState<SensorData[]>([]);
@@ -51,23 +55,14 @@ export function Dashboard() {
   }, [app, db, toast]);
 
   const handleConnect = useCallback(async () => {
-    if (!firebaseHost) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Firebase Project ID cannot be empty.",
-      });
-      return;
-    }
-
     setConnectionStatus("Connecting");
     if (app) {
       await deleteApp(app);
     }
 
     try {
-      const firebaseConfig = { databaseURL: `https://${firebaseHost}.firebaseio.com` };
-      const newApp = initializeApp(firebaseConfig, firebaseHost); // Use host as app name
+      const firebaseConfig = { databaseURL: FIREBASE_DB_URL };
+      const newApp = initializeApp(firebaseConfig, FIREBASE_APP_NAME);
       const newDb = getDatabase(newApp);
 
       setApp(newApp);
@@ -82,18 +77,17 @@ export function Dashboard() {
           );
           setData(dataArray);
           setLatestReading(dataArray[0] || null);
-          setConnectionStatus("Connected");
         } else {
           setData([]);
           setLatestReading(null);
-          setConnectionStatus("Connected"); // Connected, but no data
         }
+        setConnectionStatus("Connected");
       }, (error) => {
         console.error(error);
         toast({
           variant: "destructive",
           title: "Connection Failed",
-          description: "Could not connect to the database. Check the Project ID and database rules.",
+          description: "Could not connect to the database. Check the database URL and rules.",
         });
         setConnectionStatus("Error");
       });
@@ -102,11 +96,11 @@ export function Dashboard() {
       toast({
         variant: "destructive",
         title: "Initialization Failed",
-        description: "Could not initialize Firebase. Check the Project ID.",
+        description: "Could not initialize Firebase.",
       });
       setConnectionStatus("Error");
     }
-  }, [firebaseHost, app, toast]);
+  }, [app, toast]);
 
   const handleClearData = useCallback(async () => {
     if (!db) return;
@@ -158,24 +152,70 @@ export function Dashboard() {
   }, [db, toast]);
 
   useEffect(() => {
+    handleConnect();
     return () => {
       if (app) {
         deleteApp(app);
       }
     };
-  }, [app]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const getStatusBadge = () => {
+    switch (connectionStatus) {
+      case "Connected":
+        return <Badge variant="default" className="bg-green-600 hover:bg-green-700">Connected</Badge>;
+      case "Connecting":
+        return <Badge variant="secondary">Connecting...</Badge>;
+      case "Error":
+        return <Badge variant="destructive">Error</Badge>;
+      case "Disconnected":
+      default:
+        return <Badge variant="outline">Disconnected</Badge>;
+    }
+  };
+  const isConnected = connectionStatus === 'Connected';
 
   return (
     <div className="container mx-auto p-4 md:p-8 space-y-8">
-      <FirebaseConnect
-        firebaseHost={firebaseHost}
-        setFirebaseHost={setFirebaseHost}
-        handleConnect={handleConnect}
-        handleDisconnect={handleDisconnect}
-        handleGenerateData={handleGenerateData}
-        status={connectionStatus}
-        isConnected={connectionStatus === "Connected"}
-      />
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle>Firebase Connection</CardTitle>
+              <CardDescription>
+                Live connection to the SensorSight Firebase database.
+              </CardDescription>
+            </div>
+            {getStatusBadge()}
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col sm:flex-row gap-2">
+            {!isConnected ? (
+              <Button onClick={handleConnect} disabled={connectionStatus === "Connecting"}>
+                <Plug className="mr-2 h-4 w-4" />
+                {connectionStatus === "Connecting" ? "Connecting..." : "Connect"}
+              </Button>
+            ) : (
+              <>
+                <Button onClick={handleDisconnect} variant="outline">
+                  <X className="mr-2 h-4 w-4" />
+                  Disconnect
+                </Button>
+                <Button onClick={handleConnect} variant="outline">
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  Reconnect
+                </Button>
+                <Button onClick={handleGenerateData} variant="secondary">
+                  <TestTube2 className="mr-2 h-4 w-4" />
+                  Generate Data
+                </Button>
+              </>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {connectionStatus === "Connecting" && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
