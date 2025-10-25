@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the SensorSight application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    },
+    "SensorLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SensorLog",
+      "type": "object",
+      "description": "Represents a single sensor reading.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SensorLog entry. This is a string representation of the timestamp."
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "The timestamp of the sensor reading (Unix epoch time)."
+        },
+        "datetime": {
+          "type": "string",
+          "description": "The date and time of the sensor reading in ISO 8601 format.",
+          "format": "date-time"
+        },
+        "temperature": {
+          "type": "number",
+          "description": "The temperature reading."
+        },
+        "humidity": {
+          "type": "number",
+          "description": "The humidity reading."
+        },
+        "soilMoisturePercent": {
+          "type": "number",
+          "description": "The soil moisture percentage."
+        },
+        "soilMoistureRaw": {
+          "type": "number",
+          "description": "The raw soil moisture reading."
+        }
+      },
+      "required": [
+        "id",
+        "timestamp",
+        "datetime",
+        "temperature",
+        "humidity",
+        "soilMoisturePercent",
+        "soilMoistureRaw"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/sensor_logs/{sensorLogId}",
+        "definition": {
+          "entityName": "SensorLog",
+          "schema": {
+            "$ref": "#/backend/entities/SensorLog"
+          },
+          "description": "Stores individual sensor log entries.  'sensorLogId' is the unique ID for each entry (timestamp).",
+          "params": [
+            {
+              "name": "sensorLogId",
+              "description": "Unique identifier for the sensor log entry (timestamp string)."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the application's primary focus on visualizing sensor data and exporting it, and the requirement for real-time updates, a simple, flat structure optimized for time-series data is most suitable.  We will store sensor logs in a collection.  This is ideal for listing operations and chronological queries.\n\n**Authorization Independence:** Since there's no mention of user-specific data or access control, we can assume a public read access scenario. If, in the future, access control is needed, a `sensors/{sensorId}/logs/{logId}` structure could be employed, with each sensor having associated metadata including an `ownerId` field (denormalized if necessary for Authorization Independence in security rules).\n\n**QAPs:**  The chosen structure directly supports the listing operation required for the data table and chart visualizations. A date range filter can be implemented using Firestore queries on the `timestamp` field.  If the number of logs grows excessively, pagination can be readily applied to the queries. Segregation isn't necessary because all data shares the same public access requirements."
+  }
+}
