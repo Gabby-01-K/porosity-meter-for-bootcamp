@@ -10,4 +10,6 @@ export type SensorData = {
 export type SensorLog = {
     [key: string]: SensorData;
 };
-  
+
+// Add the id property to the SensorData type
+export type SensorDataWithId = SensorData & { id: string };

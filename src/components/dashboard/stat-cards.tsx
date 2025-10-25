@@ -2,11 +2,11 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { SensorData } from "@/lib/types";
+import type { SensorDataWithId } from "@/lib/types";
 import { Droplets, Leaf, Thermometer } from "lucide-react";
 
 type StatCardsProps = {
-  latestReading: SensorData | null;
+  latestReading: SensorDataWithId | null;
 };
 
 const StatCard = ({ icon, title, value, unit, description }: { icon: React.ReactNode, title: string, value: string | number | null, unit: string, description: string }) => {

@@ -11,7 +11,7 @@ type SensorChartsProps = {
 
 const chartConfig: ChartConfig = {
     temperature: {
-        label: "Temperature (°C)",
+        label: "Temp (°C)",
         color: "hsl(var(--chart-1))",
     },
     humidity: {
@@ -20,7 +20,7 @@ const chartConfig: ChartConfig = {
     },
     soil_moisture_percent: {
         label: "Soil Moisture (%)",
-        color: "hsl(var(--chart-1))",
+        color: "hsl(var(--chart-3))",
     }
 };
 
@@ -30,52 +30,72 @@ export function SensorCharts({ data }: SensorChartsProps) {
     .reverse()
     .map(d => ({
         ...d,
-        time: new Date(d.datetime).toLocaleTimeString(),
+        time: new Date(d.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }));
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Temperature & Humidity</CardTitle>
-          <CardDescription>Last {chartData.length} readings</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-64 w-full">
-            <ResponsiveContainer>
-              <LineChart data={chartData}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="time" tickLine={false} axisLine={false} tickMargin={8} />
-                <YAxis yAxisId="left" stroke="hsl(var(--chart-1))" />
-                <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--chart-2))" />
-                <Tooltip content={<ChartTooltipContent />} />
-                <Legend />
-                <Line yAxisId="left" dataKey="temperature" type="monotone" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={false} name="Temperature" />
-                <Line yAxisId="right" dataKey="humidity" type="monotone" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={false} name="Humidity" />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Soil Moisture</CardTitle>
-          <CardDescription>Last {chartData.length} readings</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-64 w-full">
-             <ResponsiveContainer>
-              <LineChart data={chartData}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="time" tickLine={false} axisLine={false} tickMargin={8} />
-                <YAxis />
-                <Tooltip content={<ChartTooltipContent hideIndicator />} />
-                <Line dataKey="soil_moisture_percent" type="monotone" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={false} name="Soil Moisture" />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Sensor Readings</CardTitle>
+        <CardDescription>Last {chartData.length} readings</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer config={chartConfig} className="h-80 w-full">
+          <ResponsiveContainer>
+            <LineChart data={chartData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis 
+                dataKey="time" 
+                tickLine={false} 
+                axisLine={false} 
+                tickMargin={8}
+              />
+              <YAxis
+                yAxisId="left"
+                stroke="hsl(var(--chart-1))"
+                domain={['dataMin - 2', 'dataMax + 2']}
+                tickFormatter={(value) => `${value}°C`}
+              />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                stroke="hsl(var(--chart-2))"
+                domain={[0, 100]}
+                tickFormatter={(value) => `${value}%`}
+              />
+              <Tooltip content={<ChartTooltipContent />} />
+              <Legend />
+              <Line
+                yAxisId="left"
+                dataKey="temperature"
+                type="monotone"
+                stroke="hsl(var(--chart-1))"
+                strokeWidth={2}
+                dot={false}
+                name="Temperature"
+              />
+              <Line
+                yAxisId="right"
+                dataKey="humidity"
+                type="monotone"
+                stroke="hsl(var(--chart-2))"
+                strokeWidth={2}
+                dot={false}
+                name="Humidity"
+              />
+              <Line
+                yAxisId="right"
+                dataKey="soil_moisture_percent"
+                type="monotone"
+                stroke="hsl(var(--chart-3))"
+                strokeWidth={2}
+                dot={false}
+                name="Soil Moisture"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </ChartContainer>
+      </CardContent>
+    </Card>
   );
 }

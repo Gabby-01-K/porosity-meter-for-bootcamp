@@ -1,42 +1,28 @@
 /**
- * @fileoverview Firestore Security Rules for SensorSight application.
- *
- * Core Philosophy:
- * This ruleset allows public read access to sensor log data. All writes are denied in the prototyping stage due to the lack of authentication.
- *
- * Data Structure:
- * Sensor logs are stored in a top-level `/sensor_logs` collection. Each document represents a sensor reading.
- *
- * Key Security Decisions:
- * - Public read access is granted to the `/sensor_logs` collection.
- * - All write operations are denied until authentication and authorization are implemented.
- * - No user listing is allowed.
- * - No data validation is performed in this prototype.
- *
- * Denormalization for Authorization: Not applicable in this public read scenario.
- * Structural Segregation: Not applicable as there is no private/public access distinction.
+ * @file Firestore Security Rules
+ * @core Philosophy: This ruleset allows public read access to all sensor logs.
+ *   Write access is denied, as there's no authentication mechanism in place to determine ownership.
+ *   If user-specific data or write access is introduced, the rules need to be updated.
+ * @data Structure: Sensor logs are stored in a flat collection `/sensor_logs/{sensorLogId}`.
+ * @key Security Decisions: Public read access is granted.
+ *   All write operations are denied to protect data integrity.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to sensor log entries. Denies all write access.
+     * @description Allows public read access to sensor log entries.
      * @path /sensor_logs/{sensorLogId}
-     * @allow (get, list) Any user can read any sensor log.
-     * @deny (create, update, delete) No user can create, update, or delete sensor logs.
-     * @principle Allows public read access for sensor data visualization.
+     * @allow (get, list): Any unauthenticated client.
+     * @deny (create, update, delete): Any client.
+     * @principle Allows public read access while denying write access.
      */
     match /sensor_logs/{sensorLogId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if false;
       allow update: if false;
       allow delete: if false;
     }
-  }
-
-  function isSignedIn() {
-    return request.auth != null;
   }
 }

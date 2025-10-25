@@ -27,7 +27,7 @@ import {
 import { Download, Trash2 } from "lucide-react";
 
 type SensorDataTableProps = {
-  data: SensorData[];
+  data: (SensorData & {id: string})[];
   handleClearData: () => void;
 };
 
@@ -75,7 +75,7 @@ export function SensorDataTable({ data, handleClearData }: SensorDataTableProps)
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete all
-                            sensor data from your Firebase Realtime Database.
+                            sensor data from your Firestore database.
                         </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -103,7 +103,7 @@ export function SensorDataTable({ data, handleClearData }: SensorDataTableProps)
             </TableHeader>
             <TableBody>
               {paginatedData.map((d) => (
-                <TableRow key={d.timestamp}>
+                <TableRow key={d.id}>
                   <TableCell>{new Date(d.datetime).toLocaleString('en-GB', { timeZone: 'UTC' })}</TableCell>
                   <TableCell className="text-right">{d.temperature.toFixed(1)}</TableCell>
                   <TableCell className="text-right">{d.humidity.toFixed(1)}</TableCell>
