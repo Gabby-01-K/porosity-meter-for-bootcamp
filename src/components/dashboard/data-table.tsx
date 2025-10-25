@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatTimestamp, exportToCsv } from "@/lib/utils";
-import type { SensorData } from "@/lib/types";
+import type { SensorDataWithId } from "@/lib/types";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -27,7 +27,7 @@ import {
 import { Download, Trash2 } from "lucide-react";
 
 type SensorDataTableProps = {
-  data: (SensorData & {id: string})[];
+  data: SensorDataWithId[];
   handleClearData: () => void;
 };
 
